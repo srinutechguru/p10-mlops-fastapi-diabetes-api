@@ -1,0 +1,28 @@
+================================================================================
+p10-mlops-fastapi-diabetes-api — JENKINS DIRECT CI/CD RUNBOOK (Jenkinsfile)
+================================================================================
+
+1. Required Jenkins Credentials (Manage Jenkins)
+   - dockerhub-creds      (Username/Password) -> srinutechguru
+   - kind-cka-kubeconfig  (Secret file)       -> ~/.kube/config (kind-cka)
+   - slack-webhook-url    (Secret text)       -> #srinutechguru-cicd
+
+2. Create Pipeline Job
+   - Name: p10-mlops-diabetes-direct
+   - Type: Pipeline
+   - Definition: Pipeline script from SCM (Git)
+   - Repo: https://github.com/srinutechguru/p10-mlops-fastapi-diabetes-api.git
+   - Branch: */main
+   - Script Path: Jenkinsfile
+
+3. Pipeline Flow (12 Stages)
+   Checkout -> py_compile (train.py & main.py) ->
+   Multi-Stage Docker Build (trains RandomForestClassifier in Stage 1) ->
+   Smoke Test (/health + POST /predict) -> Trivy CVE Scan -> Docker Hub Push ->
+   Deploy p10-dev -> [Manual Approval] qa -> perf -> uat -> pre-prod -> prod
+
+4. Validation
+   - Confirm srinutechguru/p10-mlops-diabetes-api:v1.0.<BUILD_NUMBER> is on Docker Hub.
+   - Verify rollout in p10-dev:
+       kubectl get deploy diabetes-api -n p10-dev -o jsonpath='{.spec.template.spec.containers[0].image}'
+   - Verify Slack notification appears in #srinutechguru-cicd.
