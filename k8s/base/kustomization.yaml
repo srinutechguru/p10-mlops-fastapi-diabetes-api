@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+labels:
+  - includeSelectors: true
+    pairs:
+      app.kubernetes.io/part-of: p10-mlops-fastapi-diabetes-api
+      owner: srinutechguru
+
+resources:
+  - namespace.yaml
+  - app.yaml
+
+images:
+  - name: srinutechguru/p10-mlops-diabetes-api
+    newTag: v1.0.0

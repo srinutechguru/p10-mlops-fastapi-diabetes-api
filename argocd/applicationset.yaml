@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: p10-mlops-envs
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - env: dev
+            namespace: p10-dev
+          - env: qa
+            namespace: p10-qa
+          - env: perf
+            namespace: p10-perf
+          - env: uat
+            namespace: p10-uat
+          - env: pre-prod
+            namespace: p10-pre-prod
+          - env: prod
+            namespace: p10-prod
+  template:
+    metadata:
+      name: "p10-{{env}}"
+      labels:
+        app: p10-mlops-fastapi-diabetes-api
+        env: "{{env}}"
+    spec:
+      project: default
+      source:
+        repoURL: "https://github.com/srinutechguru/p10-mlops-fastapi-diabetes-api.git"
+        targetRevision: HEAD
+        path: "k8s/overlays/{{env}}"
+      destination:
+        server: "https://kubernetes.default.svc"
+        namespace: "{{namespace}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ApplyOutOfSyncOnly=true
+          - ServerSideApply=true
